@@ -179,6 +179,24 @@ ros2 launch hibrid_ai_pkg dynamic_grid_N_launch.py map_file:=occupancy_grid_N.cs
 The launch file number and the map number must match, because each launch file loads the
 policy trained on that map.
 
+## Troubleshooting
+
+* **`lifecycle_manager` exits with `libdiagnostic_updater.so: cannot open shared object file`:**
+  the ROS packages are only partly upgraded, and Nav2 needs a newer `diagnostic_updater`.
+  Without the lifecycle manager the MPPI controller is never activated. Upgrade the ROS
+  packages together:
+
+  ```bash
+  sudo apt update && sudo apt upgrade 'ros-humble-*'
+  ```
+
+* **Endless `TF_OLD_DATA ignoring data from the past` warnings:** more than one Gazebo instance
+  is running and publishing conflicting `/clock` and odometry. Check with
+  `pgrep -af "ign gazebo"` and stop the extra instances.
+* **`Várakozás path-ra...` ("waiting for path") for a while at startup:** this is normal. The
+  first D* Lite plan is computed in Python on a 200×200 grid; the run starts once the path is
+  published.
+
 ## Citation
 
 The paper has been accepted to IAVVC 2027. The entry will be completed once the proceedings
