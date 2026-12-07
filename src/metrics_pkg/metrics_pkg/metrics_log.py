@@ -7,6 +7,7 @@ from geometry_msgs.msg import PointStamped
 from tf2_ros import Buffer, TransformListener
 from tf2_geometry_msgs import do_transform_point
 import rclpy.time
+import rclpy.executors
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
 import os
 import csv
@@ -60,6 +61,18 @@ class MetricsLog(Node):
         
         self.declare_parameter("need_goal_to_finish", True)
         self.need_goal_to_finish = bool(self.get_parameter("need_goal_to_finish").value)
+
+        # A cél nélkül álló robot ennyi idő után "elakadt" kimenettel zárul.
+        self.declare_parameter("stuck_time_s", 30.0)
+        self.stuck_time_s = float(self.get_parameter("stuck_time_s").value)
+
+        # A futás az indulástól számítva legfeljebb ennyi ideig tart ("idotullepes").
+        self.declare_parameter("max_run_time_s", 600.0)
+        self.max_run_time_s = float(self.get_parameter("max_run_time_s").value)
+
+        # Az új oszlopok miatt a régi osszes_eredmeny.csv-t nem bővítjük.
+        self.declare_parameter("csv_file", "eredmenyek_v2.csv")
+        self.csv_file = self.get_parameter("csv_file").value
 
         self.last_odom = None
         self.last_scan = None
@@ -224,22 +237,39 @@ class MetricsLog(Node):
 
         #Stop feltétel
         now = self.now_sec()
-        if (now - self.last_move_time) < self.stop_time_s:
+        if (now - self.start_time) > self.max_run_time_s:
+            self.finish_run("idotullepes")
             return
 
-        if self.need_goal_to_finish:
-            if self.last_path is None:
-                return
-            
-            distance_goal = self.distance_to_goal(self.last_odom, self.last_path)
-            if distance_goal > self.goal_tolerance:
-                return
+        stopped_for = now - self.last_move_time
+        if stopped_for < self.stop_time_s:
+            return
 
-        self.finish_run()
+        if self.goal_reached():
+            self.finish_run("cel")
+            return
+
+        # need_goal_to_finish=False: a régi viselkedés, bármely megállás lezárja a futást.
+        if not self.need_goal_to_finish or stopped_for >= self.stuck_time_s:
+            self.finish_run("elakadt")
+
+    def goal_reached(self):
+        distance_goal = self.final_goal_distance()
+        return distance_goal is not None and distance_goal <= self.goal_tolerance
+
+    def final_goal_distance(self):
+        if self.last_odom is None or self.last_path is None or len(self.last_path.poses) == 0:
+            return None
+        robot_map_x, _ = self.get_robot_pose_from_odom_in_map(self.last_odom)
+        if robot_map_x is None:
+            return None
+        return self.distance_to_goal(self.last_odom, self.last_path)
 
 
-    def finish_run(self):
+    def finish_run(self, outcome):
 
+        if self.finished or not self.run_started:
+            return
         self.finished = True
         execute_time = self.now_sec() - self.start_time
         mean_deviation = self.deviation_sum / self.deviation_n if self.deviation_n > 0 else 0.0
@@ -264,28 +294,35 @@ class MetricsLog(Node):
             path_deviation_ratio = 0.0
 
 
-        if self.collision_count == 0:
-            success = 1 
-        else:
-            success = 0
+        goal_distance = self.final_goal_distance()
+        goal_reached = 1 if (goal_distance is not None and goal_distance <= self.goal_tolerance) else 0
+        if outcome == "cel" and not goal_reached:
+            outcome = "elakadt"
 
-        out_path = os.path.join(self.csv_dir, "osszes_eredmeny.csv")
+        # Siker: célba ért és nem ütközött.
+        success = 1 if (goal_reached and self.collision_count == 0) else 0
+        goal_distance_str = f"{goal_distance:.3f}" if goal_distance is not None else ""
+
+        out_path = os.path.join(self.csv_dir, self.csv_file)
         write_header = not os.path.exists(out_path)
 
         if write_header:
             with open(out_path, "w", newline="") as f:
                 w = csv.writer(f)
                 w.writerow(["ido_belyeg", "modszer", "palya","vegrehajtasi_ido","utkozesek","sikeres","atlag_elteres",
-                            "max_elteres","rms_palyaelteres","megtett_ut","kerulo_arany","stop_arany","danger_arany","utkozes_idotartam (sec)","energia"])
+                            "max_elteres","rms_palyaelteres","megtett_ut","kerulo_arany","stop_arany","danger_arany","utkozes_idotartam (sec)","energia",
+                            "cel_elerve","cel_tavolsag","kimenet"])
 
         with open(out_path, "a", newline="") as f:
             w = csv.writer(f)
             w.writerow([datetime.now().strftime("%Y-%m-%d %H:%M:%S"), self.modszer,self.palya, f"{execute_time:.3f}",
                         self.collision_count,success,f"{mean_deviation:.4f}",f"{self.deviation_max:.4f}", f"{rms_deviation:.4f}", f"{self.path_length:.3f}",
-                        f"{path_deviation_ratio:.3f}",f"{stop_ratio:.3f}",f"{danger_ratio:.3f}",f"{collision_duration:.3f}",f"{self.energy_sum:.4f}"] )
+                        f"{path_deviation_ratio:.3f}",f"{stop_ratio:.3f}",f"{danger_ratio:.3f}",f"{collision_duration:.3f}",f"{self.energy_sum:.4f}",
+                        goal_reached, goal_distance_str, outcome] )
 
-        self.get_logger().debug("METRICS MENTVE......")
-        rclpy.shutdown()
+        self.get_logger().info(f"METRICS MENTVE: kimenet={outcome}, siker={success}")
+        # Callbackből hívott rclpy.shutdown() Humble alatt holtpontra fut (az executor a saját
+        # callbackjére vár), ezért a leállítást a main() ciklusa végzi.
 
     def min_range(self, scan):
         ranges = np.array(scan.ranges, dtype=np.float32)
@@ -348,9 +385,16 @@ class MetricsLog(Node):
 def main(args=None):
     rclpy.init(args=args)
     node = MetricsLog()
-    rclpy.spin(node)
-    node.destroy_node()
-    rclpy.shutdown()
+    try:
+        while rclpy.ok() and not node.finished:
+            rclpy.spin_once(node, timeout_sec=0.1)
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
+        # Kívülről leállított futás (Ctrl-C, launch leállítása) is bekerül a táblába.
+        node.finish_run("megszakitva")
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == "__main__":

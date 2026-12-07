@@ -109,7 +109,7 @@ def generate_launch_description():
             'scan_topic': '/scan',
             'path_topic': '/planned_path_dilated',  
             'csv_dir': './metrics_runs',
-            'need_goal_to_finish': False, 
+            'need_goal_to_finish': True, 
             'stop_speed_eps': 0.05,
             'stop_time_s': 1.5
         }],
