@@ -179,6 +179,19 @@ ros2 launch hibrid_ai_pkg dynamic_grid_N_launch.py map_file:=occupancy_grid_N.cs
 The launch file number and the map number must match, because each launch file loads the
 policy trained on that map.
 
+### 5. RViz2 for visualization
+
+Start RViz2 with one of the layouts in simulation_resources_pkg/rviz.
+
+Usage:
+```bash
+    ros2 launch simulation_resources_pkg rviz_launch.py                     # overview
+    ros2 launch simulation_resources_pkg rviz_launch.py layout:=mppi        # robot-centred MPPI view
+    ros2 launch simulation_resources_pkg rviz_launch.py layout:=planner     # global planner comparison
+    ros2 launch simulation_resources_pkg rviz_launch.py layout:=all         # all three windows at once
+    ros2 launch simulation_resources_pkg rviz_launch.py rviz_config:=/abs/path/my.rviz
+```
+
 ## Troubleshooting
 
 * **`lifecycle_manager` exits with `libdiagnostic_updater.so: cannot open shared object file`:**
