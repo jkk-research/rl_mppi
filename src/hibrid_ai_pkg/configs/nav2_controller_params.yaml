@@ -104,7 +104,8 @@ local_costmap:
       # egyszerű téglalap footprint
       #footprint: "[[0.25, 0.15], [0.25, -0.15], [-0.25, -0.15], [-0.25, 0.15]]"
       #footprint: "[[0.25, 0.18], [0.25, -0.18], [-0.25, -0.18], [-0.25, 0.18]]"
-      footprint: "[[0.25, 0.20], [0.25, -0.20], [-0.25, -0.20], [-0.25, 0.20]]"
+      # base_link = modell origó; a karosszéria 0.125 m-rel előrébb van (my_robot_3.sdf), ezért eltolt footprint
+      footprint: "[[0.375, 0.20], [0.375, -0.20], [-0.125, -0.20], [-0.125, 0.20]]"
       footprint_padding: 0.03 #0.02
 
       # FONTOS: a te /map occupancy gridedet is vegye át
@@ -121,7 +122,7 @@ local_costmap:
         enabled: true
         observation_sources: "scan"
         scan:
-          topic: "lidar"          # a 2D lidar ROS topic neve "lidar"
+          topic: "/scan"          # a bridge a /lidar-t /scan-re remappeli
           clearing: true
           marking: true
           data_type: "LaserScan"
@@ -131,6 +132,6 @@ local_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         enabled: true
-        inflation_radius: 0.30 #0.5
+        inflation_radius: 0.30  # minden módszernél azonos
         cost_scaling_factor: 5.0 #3.0
 

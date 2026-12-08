@@ -2,6 +2,7 @@ from launch import LaunchDescription
 from launch_ros.actions import Node
 from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from ament_index_python.packages import get_package_share_directory
 import os
@@ -41,6 +42,7 @@ def generate_launch_description():
     rviz = Node(
         package='rviz2',
         executable='rviz2',
+        condition=IfCondition(LaunchConfiguration('use_rviz')),
         name='rviz2',
         output='screen'
     )
@@ -118,6 +120,7 @@ def generate_launch_description():
 
     
     return LaunchDescription([
+        DeclareLaunchArgument('use_rviz', default_value='true'),
         map_file_arg,
         map_publication,
         d_star_lite_path_planner,

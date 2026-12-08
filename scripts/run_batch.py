@@ -2,7 +2,7 @@
 """Batch runner for the evaluation runs (one Gazebo + one ros2 launch per run).
 
 For every run it starts a fresh headless Gazebo, starts the method's launch file,
-waits until metrics_log appends a row to metrics_runs/eredmenyek_v2.csv (or a wall-clock
+waits until metrics_log appends a row to metrics_runs/eredmenyek_v3.csv (or a wall-clock
 timeout), then stops everything. The plan is interleaved (method, map) round-robin, so an
 interrupted batch still gives balanced cells. Re-running the script resumes: runs already
 in the CSV count toward the target.
@@ -23,7 +23,7 @@ import time
 
 WS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLDS = os.path.join(WS, 'src', 'simulation_resources_pkg', 'worlds')
-CSV_PATH = os.path.join(WS, 'metrics_runs', 'eredmenyek_v2.csv')
+CSV_PATH = os.path.join(WS, 'metrics_runs', 'eredmenyek_v3.csv')
 LOG_DIR = os.path.join(WS, 'metrics_runs', 'batch_logs')
 
 # method -> (launch package, launch file template, 'modszer' label template)
@@ -84,11 +84,12 @@ def run_one(method, scen, m, args, idx, total):
     print(f'[{idx}/{total}] {datetime.datetime.now():%H:%M:%S} {method} {scen} map {m} '
           f'(run {before + 1}) -> {os.path.relpath(log_path, WS)}', flush=True)
 
-    env = dict(os.environ, ROS_DOMAIN_ID=str(args.domain_id))
+    # Saját Gazebo-transport partíció futásonként: egy esetleg még élő Gazebo-példány
+    # (pl. kézi teszt) órája és pózai ne keveredjenek bele a mérésbe.
+    env = dict(os.environ, ROS_DOMAIN_ID=str(args.domain_id), IGN_PARTITION=f'rl_mppi_batch_{os.getpid()}_{idx}')
     gz_cmd = ['ign', 'gazebo', '-r', '-s', '--headless-rendering', f'custom_world_{m}.sdf']
     launch_cmd = ['ros2', 'launch', pkg, launch_file, f'map_file:={palya}']
-    if scen == 'dynamic':
-        launch_cmd.append('use_rviz:=false')
+    launch_cmd.append('use_rviz:=false')
 
     with open(log_path, 'w') as log:
         gz = subprocess.Popen(gz_cmd, cwd=WORLDS, env=env, stdout=log, stderr=subprocess.STDOUT,

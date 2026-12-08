@@ -4,6 +4,7 @@ from nav_msgs.msg import Odometry, Path
 from sensor_msgs.msg import LaserScan
 from geometry_msgs.msg import Twist
 from geometry_msgs.msg import PointStamped
+from tf2_msgs.msg import TFMessage
 from tf2_ros import Buffer, TransformListener
 from tf2_geometry_msgs import do_transform_point
 import rclpy.time
@@ -71,8 +72,28 @@ class MetricsLog(Node):
         self.max_run_time_s = float(self.get_parameter("max_run_time_s").value)
 
         # Az új oszlopok miatt a régi osszes_eredmeny.csv-t nem bővítjük.
-        self.declare_parameter("csv_file", "eredmenyek_v2.csv")
+        # v3: Gazebo ground-truth pozíció + odometria-hiba oszlopok.
+        self.declare_parameter("csv_file", "eredmenyek_v3.csv")
         self.csv_file = self.get_parameter("csv_file").value
+
+        # Ground truth: a Gazebo pose/info (bridge: /ground_truth/poses), a robot modell pózát
+        # használjuk a map frame-ben (a world és a map egybeesik, a robot a (-10, 10)-ből indul).
+        # A kerékodometria érintkezéskor kipörög: a robot áll, az odometria "halad" a célig.
+        self.declare_parameter("gt_topic", "/ground_truth/poses")
+        self.gt_topic = self.get_parameter("gt_topic").value
+        self.declare_parameter("gt_model", "vehicle_blue")
+        self.gt_model = self.get_parameter("gt_model").value
+        # Ha a robot (ground truth szerint) ennyi ideig ennyinél kevesebbet mozdul, a futás elakadt,
+        # akkor is, ha közben sebességparancsot kap (falnak nyomja magát).
+        self.declare_parameter("gt_stuck_dist_m", 0.05)
+        self.gt_stuck_dist_m = float(self.get_parameter("gt_stuck_dist_m").value)
+
+        self.gt_xy = None
+        self.gt_stamp = None
+        self.gt_anchor_xy = None
+        self.gt_anchor_time = None
+        self.odom_error_max = 0.0
+        self.pose_source = "odom"
 
         self.last_odom = None
         self.last_scan = None
@@ -129,6 +150,9 @@ class MetricsLog(Node):
         qos_odom.durability = DurabilityPolicy.VOLATILE
 
         self.create_subscription(Odometry, self.odom_topic, self.odom_callback, qos_odom)
+
+        if self.gt_topic:
+            self.create_subscription(TFMessage, self.gt_topic, self.gt_callback, 10)
            
 
         self.timer = self.create_timer(0.1, self.on_timer)
@@ -140,6 +164,24 @@ class MetricsLog(Node):
 
     def odom_callback(self, msg):
         self.last_odom = msg
+
+    def gt_callback(self, msg):
+        for tr in msg.transforms:
+            if tr.child_frame_id == self.gt_model:
+                self.gt_xy = (tr.transform.translation.x, tr.transform.translation.y)
+                self.gt_stamp = self.now_sec()
+                return
+
+    def robot_pose(self):
+        """Robot pozíció a map frame-ben: ground truth, ha friss, különben odometria + TF."""
+        odom_xy = self.get_robot_pose_from_odom_in_map(self.last_odom) if self.last_odom else (None, None)
+        if self.gt_xy is not None and self.gt_stamp is not None and self.now_sec() - self.gt_stamp < 1.0:
+            if odom_xy[0] is not None:
+                err = math.hypot(odom_xy[0] - self.gt_xy[0], odom_xy[1] - self.gt_xy[1])
+                self.odom_error_max = max(self.odom_error_max, err)
+            self.pose_source = "gt"
+            return self.gt_xy
+        return odom_xy
 
     def scan_callback(self, msg):
         self.last_scan = msg
@@ -172,7 +214,7 @@ class MetricsLog(Node):
         if self.last_odom is None or self.last_scan is None:
             return
 
-        robot_map_x, robot_map_y = self.get_robot_pose_from_odom_in_map(self.last_odom)
+        robot_map_x, robot_map_y = self.robot_pose()
         if robot_map_x is None:         
             return
 
@@ -208,7 +250,7 @@ class MetricsLog(Node):
 
         # Deviation
         if self.last_path is not None and len(self.last_path.poses) >= 2:
-            deviation = self.path_deviation(self.last_odom, self.last_path)
+            deviation = self.path_deviation(robot_map_x, robot_map_y, self.last_path)
             self.deviation_sum = self.deviation_sum + deviation
             self.deviation_sq_sum = self.deviation_sq_sum + (deviation * deviation)
             self.deviation_max = max(self.deviation_max, deviation)
@@ -241,6 +283,16 @@ class MetricsLog(Node):
             self.finish_run("idotullepes")
             return
 
+        # Ground truth szerinti elakadás: parancs van, de a robot nem halad.
+        if self.gt_anchor_xy is None or math.hypot(robot_map_x - self.gt_anchor_xy[0],
+                                                   robot_map_y - self.gt_anchor_xy[1]) > self.gt_stuck_dist_m:
+            self.gt_anchor_xy = (robot_map_x, robot_map_y)
+            self.gt_anchor_time = now
+        elif (self.pose_source == "gt" and now - self.gt_anchor_time >= self.stuck_time_s
+              and not self.goal_reached()):
+            self.finish_run("elakadt")
+            return
+
         stopped_for = now - self.last_move_time
         if stopped_for < self.stop_time_s:
             return
@@ -260,10 +312,10 @@ class MetricsLog(Node):
     def final_goal_distance(self):
         if self.last_odom is None or self.last_path is None or len(self.last_path.poses) == 0:
             return None
-        robot_map_x, _ = self.get_robot_pose_from_odom_in_map(self.last_odom)
+        robot_map_x, robot_map_y = self.robot_pose()
         if robot_map_x is None:
             return None
-        return self.distance_to_goal(self.last_odom, self.last_path)
+        return self.distance_to_goal(robot_map_x, robot_map_y, self.last_path)
 
 
     def finish_run(self, outcome):
@@ -311,14 +363,14 @@ class MetricsLog(Node):
                 w = csv.writer(f)
                 w.writerow(["ido_belyeg", "modszer", "palya","vegrehajtasi_ido","utkozesek","sikeres","atlag_elteres",
                             "max_elteres","rms_palyaelteres","megtett_ut","kerulo_arany","stop_arany","danger_arany","utkozes_idotartam (sec)","energia",
-                            "cel_elerve","cel_tavolsag","kimenet"])
+                            "cel_elerve","cel_tavolsag","kimenet","poz_forras","max_odom_hiba"])
 
         with open(out_path, "a", newline="") as f:
             w = csv.writer(f)
             w.writerow([datetime.now().strftime("%Y-%m-%d %H:%M:%S"), self.modszer,self.palya, f"{execute_time:.3f}",
                         self.collision_count,success,f"{mean_deviation:.4f}",f"{self.deviation_max:.4f}", f"{rms_deviation:.4f}", f"{self.path_length:.3f}",
                         f"{path_deviation_ratio:.3f}",f"{stop_ratio:.3f}",f"{danger_ratio:.3f}",f"{collision_duration:.3f}",f"{self.energy_sum:.4f}",
-                        goal_reached, goal_distance_str, outcome] )
+                        goal_reached, goal_distance_str, outcome, self.pose_source, f"{self.odom_error_max:.3f}"] )
 
         self.get_logger().info(f"METRICS MENTVE: kimenet={outcome}, siker={success}")
         # Callbackből hívott rclpy.shutdown() Humble alatt holtpontra fut (az executor a saját
@@ -331,10 +383,7 @@ class MetricsLog(Node):
         return float(np.min(ranges)) if ranges.size > 0 else 999.0
 
 
-    def path_deviation(self, odom, path):
-        robot_map_x, robot_map_y = self.get_robot_pose_from_odom_in_map(odom)
-        if robot_map_x is None:
-            return 0.0
+    def path_deviation(self, robot_map_x, robot_map_y, path):
 
         best_min_distance = float('inf')
         
@@ -350,10 +399,7 @@ class MetricsLog(Node):
         return best_min_distance
     
 
-    def distance_to_goal(self, odom, path):
-        robot_map_x, robot_map_y = self.get_robot_pose_from_odom_in_map(odom)
-        if robot_map_x is None:
-            return 0.0
+    def distance_to_goal(self, robot_map_x, robot_map_y, path):
 
         goal_map_x = path.poses[-1].pose.position.x
         goal_map_y = path.poses[-1].pose.position.y

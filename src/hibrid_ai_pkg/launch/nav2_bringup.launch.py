@@ -47,9 +47,31 @@ def generate_launch_description():
     )
 
 
+    # A gpu_lidar frame-je (vehicle_blue/chassis/gpu_lidar) TF nélkül a costmap eldobná a szkent.
+    # Helyzete a modell origójához (base_link) képest: chassis (0.125, 0, 0.1) + lidar_frame (0.2, 0, 0.125).
+    static_base_to_lidar = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='static_base_to_lidar',
+        arguments=['0.325', '0', '0.225', '0', '0', '0', 'base_link', 'vehicle_blue/chassis/gpu_lidar'],
+        output='screen'
+    )
+
+    # Gazebo ground-truth pózok a metrics_log-nak (a kerékodometria érintkezéskor elcsúszik).
+    gz_bridge_gt_pose = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        name='bridge_gt_pose',
+        arguments=['/world/custom_world/pose/info@tf2_msgs/msg/TFMessage[ignition.msgs.Pose_V'],
+        remappings=[('/world/custom_world/pose/info', '/ground_truth/poses')],
+        output='screen'
+    )
+
     return LaunchDescription([
         nav2_path_client,
         controller_server,
         lifecycle_manager,
-        static_map_to_odom
+        static_map_to_odom,
+        static_base_to_lidar,
+        gz_bridge_gt_pose
     ])

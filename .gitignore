@@ -4,4 +4,4 @@ log/
 __pycache__/
 *.pyc
 
-metrics_runs/*
+metrics_runs/batch_logs/*
