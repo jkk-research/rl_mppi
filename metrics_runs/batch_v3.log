@@ -222,3 +222,93 @@ Batch finished.
 [50/120] 10:58:16 dstar static map 1 (run 5) -> metrics_runs/batch_logs/20261208_105816_dstar_static_map1.log
     row: kimenet=cel siker=1 t=170.912s utkozes=0 wall=188s
 [51/120] 11:01:32 rrtstar static map 1 (run 5) -> metrics_runs/batch_logs/20261208_110132_rrtstar_static_map1.log
+    row: kimenet=cel siker=1 t=167.974s utkozes=0 wall=178s
+[52/120] 11:04:38 hybrid static map 1 (run 5) -> metrics_runs/batch_logs/20261208_110438_hybrid_static_map1.log
+    row: kimenet=elakadt siker=0 t=196.206s utkozes=0 wall=214s
+[53/120] 11:08:19 astar static map 2 (run 5) -> metrics_runs/batch_logs/20261208_110819_astar_static_map2.log
+    row: kimenet=cel siker=1 t=125.174s utkozes=0 wall=134s
+[54/120] 11:10:41 dstar static map 2 (run 5) -> metrics_runs/batch_logs/20261208_111041_dstar_static_map2.log
+    row: kimenet=cel siker=1 t=128.966s utkozes=0 wall=144s
+[55/120] 11:13:13 rrtstar static map 2 (run 5) -> metrics_runs/batch_logs/20261208_111313_rrtstar_static_map2.log
+    row: kimenet=cel siker=1 t=128.771s utkozes=0 wall=138s
+[56/120] 11:15:39 hybrid static map 2 (run 5) -> metrics_runs/batch_logs/20261208_111539_hybrid_static_map2.log
+    row: kimenet=cel siker=1 t=120.700s utkozes=0 wall=136s
+[57/120] 11:18:03 astar static map 3 (run 5) -> metrics_runs/batch_logs/20261208_111803_astar_static_map3.log
+    row: kimenet=elakadt siker=0 t=242.071s utkozes=0 wall=252s
+[58/120] 11:22:23 dstar static map 3 (run 5) -> metrics_runs/batch_logs/20261208_112223_dstar_static_map3.log
+    row: kimenet=cel siker=1 t=221.140s utkozes=0 wall=236s
+[59/120] 11:26:27 rrtstar static map 3 (run 5) -> metrics_runs/batch_logs/20261208_112627_rrtstar_static_map3.log
+    row: kimenet=elakadt siker=0 t=175.593s utkozes=1 wall=186s
+[60/120] 11:29:41 hybrid static map 3 (run 5) -> metrics_runs/batch_logs/20261208_112941_hybrid_static_map3.log
+    row: kimenet=cel siker=1 t=222.514s utkozes=0 wall=238s
+[61/120] 11:33:47 astar static map 1 (run 6) -> metrics_runs/batch_logs/20261208_113347_astar_static_map1.log
+    row: kimenet=cel siker=1 t=162.213s utkozes=0 wall=172s
+[62/120] 11:36:47 dstar static map 1 (run 6) -> metrics_runs/batch_logs/20261208_113647_dstar_static_map1.log
+    row: kimenet=cel siker=1 t=173.817s utkozes=0 wall=192s
+[63/120] 11:40:06 rrtstar static map 1 (run 6) -> metrics_runs/batch_logs/20261208_114006_rrtstar_static_map1.log
+    row: kimenet=cel siker=1 t=156.408s utkozes=0 wall=166s
+[64/120] 11:43:00 hybrid static map 1 (run 6) -> metrics_runs/batch_logs/20261208_114300_hybrid_static_map1.log
+    row: kimenet=elakadt siker=0 t=193.209s utkozes=0 wall=213s
+[65/120] 11:46:41 astar static map 2 (run 6) -> metrics_runs/batch_logs/20261208_114641_astar_static_map2.log
+    row: kimenet=cel siker=1 t=133.856s utkozes=0 wall=144s
+[66/120] 11:49:13 dstar static map 2 (run 6) -> metrics_runs/batch_logs/20261208_114913_dstar_static_map2.log
+    row: kimenet=cel siker=1 t=139.404s utkozes=0 wall=154s
+[67/120] 11:51:55 rrtstar static map 2 (run 6) -> metrics_runs/batch_logs/20261208_115155_rrtstar_static_map2.log
+    row: kimenet=cel siker=1 t=120.154s utkozes=0 wall=128s
+[68/120] 11:54:11 hybrid static map 2 (run 6) -> metrics_runs/batch_logs/20261208_115411_hybrid_static_map2.log
+    row: kimenet=cel siker=1 t=121.535s utkozes=0 wall=136s
+[69/120] 11:56:35 astar static map 3 (run 6) -> metrics_runs/batch_logs/20261208_115635_astar_static_map3.log
+    row: kimenet=elakadt siker=0 t=240.233s utkozes=0 wall=250s
+[70/120] 12:00:53 dstar static map 3 (run 6) -> metrics_runs/batch_logs/20261208_120053_dstar_static_map3.log
+    row: kimenet=cel siker=1 t=220.085s utkozes=0 wall=236s
+[71/120] 12:04:57 rrtstar static map 3 (run 6) -> metrics_runs/batch_logs/20261208_120457_rrtstar_static_map3.log
+    timeout: NO ROW written (see log)
+[72/120] 12:20:10 hybrid static map 3 (run 6) -> metrics_runs/batch_logs/20261208_122010_hybrid_static_map3.log
+    row: kimenet=cel siker=1 t=213.256s utkozes=0 wall=226s
+[73/120] 12:24:04 astar static map 1 (run 7) -> metrics_runs/batch_logs/20261208_122404_astar_static_map1.log
+    row: kimenet=cel siker=1 t=169.688s utkozes=0 wall=178s
+[74/120] 12:27:10 dstar static map 1 (run 7) -> metrics_runs/batch_logs/20261208_122710_dstar_static_map1.log
+    row: kimenet=cel siker=1 t=173.746s utkozes=0 wall=190s
+[75/120] 12:30:28 rrtstar static map 1 (run 7) -> metrics_runs/batch_logs/20261208_123028_rrtstar_static_map1.log
+    row: kimenet=elakadt siker=0 t=196.730s utkozes=0 wall=206s
+[76/120] 12:34:01 hybrid static map 1 (run 7) -> metrics_runs/batch_logs/20261208_123401_hybrid_static_map1.log
+    row: kimenet=elakadt siker=0 t=193.010s utkozes=0 wall=214s
+[77/120] 12:37:43 astar static map 2 (run 7) -> metrics_runs/batch_logs/20261208_123743_astar_static_map2.log
+    row: kimenet=cel siker=1 t=124.389s utkozes=0 wall=134s
+[78/120] 12:40:05 dstar static map 2 (run 7) -> metrics_runs/batch_logs/20261208_124005_dstar_static_map2.log
+    row: kimenet=cel siker=1 t=128.664s utkozes=0 wall=142s
+[79/120] 12:42:35 rrtstar static map 2 (run 7) -> metrics_runs/batch_logs/20261208_124235_rrtstar_static_map2.log
+    row: kimenet=cel siker=1 t=135.662s utkozes=0 wall=144s
+[80/120] 12:45:07 hybrid static map 2 (run 7) -> metrics_runs/batch_logs/20261208_124507_hybrid_static_map2.log
+    row: kimenet=cel siker=1 t=121.995s utkozes=0 wall=136s
+[81/120] 12:47:31 astar static map 3 (run 7) -> metrics_runs/batch_logs/20261208_124731_astar_static_map3.log
+    row: kimenet=cel siker=1 t=211.699s utkozes=0 wall=222s
+[82/120] 12:51:21 dstar static map 3 (run 7) -> metrics_runs/batch_logs/20261208_125121_dstar_static_map3.log
+    row: kimenet=cel siker=1 t=219.872s utkozes=0 wall=236s
+[83/120] 12:55:25 rrtstar static map 3 (run 6) -> metrics_runs/batch_logs/20261208_125525_rrtstar_static_map3.log
+    timeout: NO ROW written (see log)
+[84/120] 13:10:39 hybrid static map 3 (run 7) -> metrics_runs/batch_logs/20261208_131039_hybrid_static_map3.log
+    row: kimenet=cel siker=1 t=209.907s utkozes=0 wall=226s
+[85/120] 13:14:33 astar static map 1 (run 8) -> metrics_runs/batch_logs/20261208_131433_astar_static_map1.log
+    row: kimenet=cel siker=1 t=161.972s utkozes=0 wall=172s
+[86/120] 13:17:33 dstar static map 1 (run 8) -> metrics_runs/batch_logs/20261208_131733_dstar_static_map1.log
+    row: kimenet=elakadt siker=0 t=199.659s utkozes=0 wall=218s
+[87/120] 13:21:19 rrtstar static map 1 (run 8) -> metrics_runs/batch_logs/20261208_132119_rrtstar_static_map1.log
+    row: kimenet=cel siker=1 t=161.260s utkozes=0 wall=172s
+[88/120] 13:24:19 hybrid static map 1 (run 8) -> metrics_runs/batch_logs/20261208_132419_hybrid_static_map1.log
+    row: kimenet=elakadt siker=0 t=193.420s utkozes=0 wall=210s
+[89/120] 13:27:57 astar static map 2 (run 8) -> metrics_runs/batch_logs/20261208_132757_astar_static_map2.log
+    row: kimenet=cel siker=1 t=123.362s utkozes=0 wall=132s
+[90/120] 13:30:17 dstar static map 2 (run 8) -> metrics_runs/batch_logs/20261208_133017_dstar_static_map2.log
+    row: kimenet=cel siker=1 t=128.280s utkozes=0 wall=145s
+[91/120] 13:32:50 rrtstar static map 2 (run 8) -> metrics_runs/batch_logs/20261208_133250_rrtstar_static_map2.log
+    row: kimenet=cel siker=1 t=125.731s utkozes=0 wall=136s
+[92/120] 13:35:13 hybrid static map 2 (run 8) -> metrics_runs/batch_logs/20261208_133513_hybrid_static_map2.log
+    row: kimenet=cel siker=1 t=121.112s utkozes=0 wall=136s
+[93/120] 13:37:37 astar static map 3 (run 8) -> metrics_runs/batch_logs/20261208_133737_astar_static_map3.log
+    row: kimenet=elakadt siker=0 t=241.402s utkozes=0 wall=250s
+[94/120] 13:41:55 dstar static map 3 (run 8) -> metrics_runs/batch_logs/20261208_134155_dstar_static_map3.log
+    row: kimenet=cel siker=1 t=231.886s utkozes=0 wall=248s
+[95/120] 13:46:11 rrtstar static map 3 (run 6) -> metrics_runs/batch_logs/20261208_134611_rrtstar_static_map3.log
+    row: kimenet=cel siker=1 t=212.211s utkozes=0 wall=224s
+[96/120] 13:50:03 hybrid static map 3 (run 8) -> metrics_runs/batch_logs/20261208_135003_hybrid_static_map3.log
