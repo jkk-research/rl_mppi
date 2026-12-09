@@ -120,11 +120,11 @@ def generate_launch_description():
         arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock']
     )
     
-    rviz = Node(
-        package='rviz2',
-        executable='rviz2',
-        name='rviz2',
-        output='screen'
+    # RViz a közös simulation_resources_pkg/rviz elrendezésekkel (overview, mppi, planner, all).
+    # A base_link -> LiDAR TF-et a nav2_bringup már publikálja, ezért itt lidar_tf:=false.
+    rviz = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(simulation_resources_dir, 'launch', 'rviz_launch.py')),
+        launch_arguments={'layout': 'overview', 'lidar_tf': 'false'}.items(),
     )
 
     return LaunchDescription([

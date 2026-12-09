@@ -66,12 +66,12 @@ def generate_launch_description():
         }]
     )
     
-    rviz = Node(
-        package='rviz2',
+    # RViz a közös simulation_resources_pkg/rviz elrendezésekkel (overview, mppi, planner, all).
+    # A base_link -> LiDAR TF-et a nav2_bringup már publikálja, ezért itt lidar_tf:=false.
+    rviz = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(simulation_resources_dir, 'launch', 'rviz_launch.py')),
+        launch_arguments={'layout': LaunchConfiguration('rviz_layout'), 'lidar_tf': 'false'}.items(),
         condition=IfCondition(LaunchConfiguration('use_rviz')),
-        executable='rviz2',
-        name='rviz2',
-        output='screen'
     )
     
     nav2_bringup = IncludeLaunchDescription(PythonLaunchDescriptionSource(nav2_bringup_launch))
@@ -141,6 +141,8 @@ def generate_launch_description():
     
     return LaunchDescription([
         DeclareLaunchArgument('use_rviz', default_value='true'),
+        DeclareLaunchArgument('rviz_layout', default_value='overview',
+                              description='overview, mppi, planner or all'),
         map_file_arg,
         map_publication,         
         d_star_lite_path_planner,   
